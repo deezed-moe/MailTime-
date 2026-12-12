@@ -1,0 +1,6 @@
+[build]
+  command = "mkdir -p public/assets && cp index.html app.js styles.css public/ && cp logo-smstj.png public/assets/logo-smstj.png"
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"

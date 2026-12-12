@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6b2d0d">
+  <title>Rekod Parcel Pelajar | SMSTJ</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-lockup">
+      <img src="assets/logo-smstj.png" alt="Logo Sekolah Menengah Sains Tuanku Jaafar" class="crest">
+      <div><p class="eyebrow">REKOD PARCEL <span>·</span> SMSTJ</p><h1>OPERASI PENGAWAS</h1></div>
+    </div>
+    <div class="header-actions">
+      <p>Paparkan semua pelajar yang masih mempunyai parcel belum diambil.</p>
+      <button id="show-display" class="outline-button" type="button"><span aria-hidden="true">▣</span> PAPAR</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <p class="page-intro">Rekod parcel disimpan ke Google Sheets. Cadangan nama dan kelas dimuatkan daripada senarai murid sekolah.</p>
+
+    <section class="panel summary-panel" aria-labelledby="summary-title">
+      <div class="section-heading"><span class="heading-marker"></span><h2 id="summary-title">Ringkasan Parcel</h2></div>
+          <p class="panel-intro">Ringkasan semasa parcel pelajar.</p>
+      <div class="summary-grid">
+        <article class="summary-card"><span>JUMLAH PARCEL</span><strong id="total-count">0</strong></article>
+        <article class="summary-card pending"><span>BELUM DIAMBIL</span><strong id="pending-count">0</strong></article>
+        <article class="summary-card received"><span>SUDAH DIAMBIL</span><strong id="received-count">0</strong></article>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel parcel-form-panel" aria-labelledby="form-title">
+        <div class="section-heading"><span class="heading-marker"></span><h2 id="form-title">REKOD PARCEL</h2></div>
+        <p class="panel-intro">Lengkapkan maklumat untuk merekod parcel yang tiba.</p>
+        <form id="parcel-form">
+          <label class="field">NAMA PELAJAR <span class="required-mark">*</span>
+            <input id="student-name" name="studentName" type="text" list="student-suggestions" autocomplete="off" placeholder="Taip nama pelajar" required>
+          </label>
+          <label class="field">KELAS <span class="required-mark">*</span>
+            <input id="student-class" name="studentClass" type="text" list="class-suggestions" autocomplete="off" placeholder="Pilih kelas" required>
+          </label>
+          <label class="field">TARIKH PARCEL DIHANTAR <span class="required-mark">*</span>
+            <input id="parcel-date" name="parcelDate" type="date" required>
+          </label>
+          <label class="field">BUTIRAN PARCEL (PILIHAN)
+            <textarea id="parcel-details" name="parcelDetails" rows="3" maxlength="240" placeholder="Contoh: KOTAK KECIL, BUKU... "></textarea>
+          </label>
+          <button class="submit-button" type="submit">SIMPAN PARCEL <span aria-hidden="true">→</span></button>
+          <label class="range-toggle"><input id="use-date-range" type="checkbox"> Hadkan PDF mengikut julat tarikh</label>
+          <div id="pdf-date-range" class="pdf-date-range" hidden>
+            <label class="field">DARI TARIKH
+              <input id="pdf-date-from" type="date">
+            </label>
+            <label class="field">HINGGA TARIKH
+              <input id="pdf-date-to" type="date">
+            </label>
+          </div>
+          <button id="export-data" class="backup-button" type="button">MUAT TURUN PDF REKOD ↓</button>
+          <p class="pdf-hint">PDF dijana daripada rekod Sheets, disimpan dalam Drive dan dimuat turun ke peranti ini.</p>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p id="storage-note" class="field-hint" role="status" aria-live="polite">Memeriksa sambungan rekod…</p>
+      </section>
+
+      <section class="panel records-panel" aria-labelledby="records-title">
+        <div class="records-heading">
+          <div class="section-heading"><span class="heading-marker"></span><h2 id="records-title">Senarai Rekod Parcel</h2></div>
+          <span id="record-count" class="record-count">0 rekod</span>
+        </div>
+        <p class="panel-intro">Cari rekod dan tandakan parcel apabila pelajar telah mengambilnya.</p>
+        <div class="filters-grid">
+          <label class="field">CARI NAMA PELAJAR
+            <input id="search-input" type="search" placeholder="Taip nama pelajar..." autocomplete="off">
+          </label>
+          <label class="field">TINGKATAN
+            <select id="form-filter"><option value="">Semua tingkatan</option><option value="1">Tingkatan 1</option><option value="2">Tingkatan 2</option><option value="3">Tingkatan 3</option><option value="4">Tingkatan 4</option><option value="5">Tingkatan 5</option></select>
+          </label>
+          <label class="field">STATUS
+            <select id="status-filter"><option value="">Semua status</option><option value="pending">Belum diambil</option><option value="received">Sudah diambil</option></select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PELAJAR &amp; BUTIRAN</th><th>KELAS</th><th>TARIKH HANTAR</th><th>STATUS</th><th>TINDAKAN</th></tr></thead>
+            <tbody id="records-body"></tbody>
+          </table>
+          <p id="empty-records" class="empty-records" hidden>Tiada rekod yang sepadan.</p>
+        </div>
+        <p class="table-hint">Tandakan kotak untuk merekod masa parcel diterima.</p>
+      </section>
+    </div>
+    <footer>PENGURUSAN PARCEL PELAJAR <span>·</span> SMSTJ</footer>
+  </main>
+
+  <div id="display-overlay" class="display-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="display-title">
+    <div class="display-shell">
+      <div class="display-topline">
+        <div><p class="display-eyebrow">PAPARAN PARCEL BELUM DIAMBIL</p><h2 id="display-title">Parcel Pelajar</h2></div>
+        <button id="close-display" class="close-display" type="button"><span aria-hidden="true">×</span> TUTUP PAPARAN</button>
+      </div>
+      <div class="display-meta"><p id="display-count">0 parcel masih belum diambil</p><span id="slide-label"></span></div>
+      <div id="display-cards" class="display-cards"></div>
+      <div id="display-empty" class="display-empty" hidden>TIADA PARCEL YANG BELUM DIAMBIL</div>
+      <div class="display-controls"><button id="previous-slide" type="button" aria-label="Paparan sebelumnya">← SEBELUM</button><div id="slide-dots" class="slide-dots" aria-label="Pilihan paparan"></div><button id="next-slide" type="button" aria-label="Paparan seterusnya">SETERUSNYA →</button></div>
+      <p class="display-footer">PAPARAN BERPUTAR SECARA AUTOMATIK · 8 SAAT</p>
+    </div>
+  </div>
+
+  <datalist id="student-suggestions"></datalist>
+  <datalist id="class-suggestions"></datalist>
+</body>
+</html>
