@@ -1,4 +1,4 @@
-const { json, callAppsScript } = require('./parcel-common');
+const { json, callAppsScript } = require('../lib/parcel-common');
 exports.handler = async event => {
   if (event.httpMethod !== 'GET') return json(405,{ok:false,error:'Kaedah tidak dibenarkan.'});
   try {
