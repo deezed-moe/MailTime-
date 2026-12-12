@@ -20,7 +20,7 @@ Google Sheets and Drive integration package for the parcel-tracking website. Onc
 
 ### 2. Set up Apps Script and Drive
 
-1. Open `script.google.com`, create a standalone project, and replace the starter code with `google-apps-script/Code.gs` from this package.
+1. Open `script.google.com`, create a standalone project, and replace the starter code with `Code.gs` from the repository root.
 2. In **Project Settings → Script Properties**, add these properties: `PARCEL_RECORDS_SPREADSHEET_ID`, `PARCEL_ROSTER_SPREADSHEET_ID`, and `PARCEL_ROSTER_SHEETS`. Use the records and roster spreadsheet IDs respectively; use the same ID for both if they share a spreadsheet. Set `PARCEL_ROSTER_SHEETS` to the exact comma-separated form tab names.
 3. Save the project. In the function selector beside **Run**, select `generateParcelToken` and run it. Copy its execution log result to a Script Property named `PARCEL_SHARED_TOKEN`.
 4. Select `authorizeParcelServices` and run it. Approve Sheets and Drive permissions. It creates the records tab and a Drive folder named `Rekod Parcel Pelajar SMSTJ`. To use an existing Drive folder, set `PARCEL_DRIVE_FOLDER_ID` before running authorization.
@@ -38,7 +38,7 @@ Apps Script properties at a glance:
 
 ### 3. Upload to GitHub and configure Netlify
 
-1. Extract this ZIP. Put its contents at the root of a new GitHub repository. Keep `logo-smstj.png` at the root and keep `google-apps-script/` and `netlify/` as folders at the root.
+1. Put the project files at the root of the GitHub repository. Keep `logo-smstj.png` and `Code.gs` at the root and keep the parcel API handlers in `netlify/functions/`.
 2. Commit and push the files. Do not put the shared token in any file.
 3. In Netlify, choose **Add new project → Import an existing project → GitHub**, authorize access, and select the repository.
 4. In **Project configuration → Environment variables**, set these two values:

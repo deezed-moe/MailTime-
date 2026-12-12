@@ -12,8 +12,12 @@
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
     });
     let data;
-    try { data = await response.json(); } catch (_) { throw new Error('Pelayan memulangkan jawapan yang tidak sah.'); }
-    if (!response.ok || data.ok === false) throw new Error(data.error || 'Permintaan tidak berjaya.');
+    try { data = await response.json(); } catch (_) {
+      if (response.status === 404) throw new Error('Perkhidmatan parcel tidak tersedia.');
+      if (!response.ok) throw new Error('Perkhidmatan parcel tidak dapat dihubungi. Sila cuba lagi.');
+      throw new Error('Pelayan memulangkan jawapan yang tidak sah.');
+    }
+    if (!response.ok || data?.ok !== true) throw new Error(data?.error || 'Permintaan tidak berjaya.');
     return data;
   }
   function escapeHtml(value) {
@@ -95,18 +99,27 @@
   }
   async function loadApplication() {
     showMessage('storage-note', 'Menyambung kepada Sheets dan senarai nama…');
-    try {
-      const [directoryData, recordData] = await Promise.all([api('parcel-directory'), api('parcel-records')]);
-      directory = directoryData.students;
-      records = recordData.records;
+    const [directoryResult, recordsResult] = await Promise.allSettled([api('parcel-directory'), api('parcel-records')]);
+    const errors = [];
+    if (directoryResult.status === 'fulfilled') {
+      directory = directoryResult.value.students;
       renderDirectory();
-      $('parcel-date').value = todayKualaLumpur();
+    } else {
+      errors.push(`Senarai nama: ${directoryResult.reason.message}`);
+    }
+    if (recordsResult.status === 'fulfilled') {
+      records = recordsResult.value.records;
       render();
+    } else {
+      errors.push(`Rekod parcel: ${recordsResult.reason.message}`);
+    }
+    if (errors.length) {
+      showMessage('storage-note', errors.join(' '), true);
+    } else {
       showMessage('storage-note', 'Disambungkan ke Google Sheets. Cadangan nama dimuatkan.');
-    } catch (error) {
-      showMessage('storage-note', error.message, true);
     }
   }
+  $('parcel-date').value = todayKualaLumpur();
   $('student-suggestions').innerHTML = '';
   $('class-suggestions').innerHTML = '';
   document.addEventListener('input', event => {
@@ -136,7 +149,11 @@
       await api('parcel-save',{method:'POST',body:JSON.stringify({name,className,form:level,date:$('parcel-date').value,details:$('parcel-details').value.trim()})});
       showMessage('form-status','Parcel berjaya direkod dalam Google Sheets.');
       form.reset(); $('parcel-date').value = todayKualaLumpur();
-      records = (await api('parcel-records')).records; render();
+      try {
+        records = (await api('parcel-records')).records; render();
+      } catch (error) {
+        showMessage('storage-note',`Rekod parcel tidak dapat dikemas kini: ${error.message}`,true);
+      }
     } catch (error) { showMessage('form-status',error.message,true); }
     finally { button.disabled = false; }
   });
